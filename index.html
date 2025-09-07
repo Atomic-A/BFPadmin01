@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjectVault Admin | Secure File Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --danger: #e63946;
+            --warning: #fca311;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Login Screen */
+        #login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 400px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .logo {
+            margin-bottom: 1.5rem;
+        }
+
+        .logo h1 {
+            color: var(--primary);
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .logo p {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+
+        /* Sidebar */
+        #sidebar {
+            width: var(--sidebar-width);
+            background: var(--dark);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            transition: var(--transition);
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.3rem;
+            color: white;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .menu-item {
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .menu-item i {
+            margin-right: 0.8rem;
+            font-size: 1.1rem;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Main Content */
+        #content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .header h1 {
+            color: var(--dark);
+            font-size: 1.8rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Dashboard */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            color: white;
+        }
+
+        .stat-icon.blue {
+            background: var(--primary);
+        }
+
+        .stat-icon.green {
+            background: var(--success);
+        }
+
+        .stat-icon.orange {
+            background: var(--warning);
+        }
+
+        .stat-icon.red {
+            background: var(--danger);
+        }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* File Manager */
+        .file-manager {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.4rem;
+            color: var(--dark);
+        }
+
+        .upload-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .upload-btn:hover {
+            background: var(--secondary);
+        }
+
+        .upload-btn i {
+            margin-right: 8px;
+        }
+
+        .files-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .file-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .file-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .file-header {
+            padding: 1rem;
+            background: #f9f9f9;
+            text-align: center;
+        }
+
+        .file-header i {
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+
+        .file-body {
+            padding: 1rem;
+        }
+
+        .file-body h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-body p {
+            color: var(--gray);
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .file-footer {
+            padding: 0.8rem;
+            background: #f9f9f9;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .file-action {
+            color: var(--primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .file-action:hover {
+            color: var(--secondary);
+        }
+
+        /* Team Section */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .team-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+        }
+
+        .team-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .team-header {
+            padding: 1.5rem;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        .team-header img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            object-fit: cover;
+            margin-bottom: 1rem;
+        }
+
+        .team-header h3 {
+            margin-bottom: 0.3rem;
+        }
+
+        .team-header p {
+            opacity: 0.8;
+        }
+
+        .team-body {
+            padding: 1.5rem;
+        }
+
+        .team-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .team-info:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+        }
+
+        .team-info .label {
+            color: var(--gray);
+        }
+
+        .team-info .value {
+            font-weight: 500;
+        }
+
+        .team-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+
+        /* Settings Section */
+        .settings-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .settings-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .settings-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .settings-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .settings-group h3 {
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #eee;
+            color: var(--dark);
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .settings-item .label {
+            flex: 1;
+        }
+
+        .settings-item .label h4 {
+            margin-bottom: 0.3rem;
+        }
+
+        .settings-item .label p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-header h2 {
+            color: var(--dark);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background: var(--dark);
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 1000;
+            max-width: 350px;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            #sidebar {
+                width: 70px;
+                overflow: hidden;
+            }
+            
+            #content {
+                margin-left: 70px;
+            }
+            
+            .menu-item span {
+                display: none;
+            }
+            
+            .menu-item i {
+                margin-right: 0;
+                font-size: 1.3rem;
+            }
+            
+            .sidebar-header h2 {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .files-grid, .team-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .user-info {
+                margin-top: 1rem;
+            }
+            
+            .team-actions {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen">
+        <div class="login-container">
+            <div class="logo">
+                <h1>Project<span>Vault</span></h1>
+                <p>Admin Portal - Secure File Management</p>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter admin username" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter admin password" required>
+                </div>
+                <button type="submit" class="btn btn-block">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <aside id="sidebar">
+            <div class="sidebar-header">
+                <h2>ProjectVault Admin</h2>
+            </div>
+            <nav class="sidebar-menu">
+                <a href="#" class="menu-item active" data-section="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="menu-item" data-section="projects">
+                    <i class="fas fa-folder"></i>
+                    <span>Projects</span>
+                </a>
+                <a href="#" class="menu-item" data-section="team">
+                    <i class="fas fa-users"></i>
+                    <span>Team</span>
+                </a>
+                <a href="#" class="menu-item" data-section="upload" id="upload-menu">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Upload</span>
+                </a>
+                <a href="#" class="menu-item" data-section="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+                <a href="#" class="menu-item" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="content">
+            <div class="header">
+                <h1>Admin Dashboard</h1>
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=Admin+User&background=random" alt="Admin User">
+                    <div>
+                        <h4>Admin User</h4>
+                        <p>Last login: <span id="last-login">Today, 10:30 AM</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="dashboard-section" class="section">
+                <!-- Statistics -->
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-folder"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-projects">0</h3>
+                            <p>Total Projects</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="completed-projects">0</h3>
+                            <p>Completed Projects</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="team-count">0</h3>
+                            <p>Team Members</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="pending-projects">0</h3>
+                            <p>Pending Projects</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- File Manager -->
+                <div class="file-manager">
+                    <div class="section-header">
+                        <h2>Recent Project Files</h2>
+                        <button class="upload-btn" id="upload-btn">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            Upload File
+                        </button>
+                    </div>
+                    <div id="files-container" class="files-grid">
+                        <!-- Files will be loaded here dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projects Section -->
+            <div id="projects-section" class="section" style="display: none;">
+                <div class="file-manager">
+                    <div class="section-header">
+                        <h2>All Projects</h2>
+                        <div>
+                            <select id="project-filter" style="padding: 8px; border-radius: 5px; margin-right: 10px;">
+                                <option value="all">All Categories</option>
+                                <option value="BSC CS">BSC CS</option>
+                                <option value="BCA">BCA</option>
+                                <option value="BBA">BBA</option>
+                            </select>
+                            <button class="upload-btn" id="upload-btn-projects">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                Upload File
+                            </button>
+                        </div>
+                    </div>
+                    <div id="projects-container" class="files-grid">
+                        <!-- Projects will be loaded here dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Section -->
+            <div id="team-section" class="section" style="display: none;">
+                <div class="file-manager">
+                    <div class="section-header">
+                        <h2>Team Members</h2>
+                        <button class="upload-btn" id="add-member-btn">
+                            <i class="fas fa-user-plus"></i>
+                            Add Member
+                        </button>
+                    </div>
+                    <div id="team-container" class="team-grid">
+                        <!-- Team members will be loaded here dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settings-section" class="section" style="display: none;">
+                <div class="settings-container">
+                    <div class="settings-card">
+                        <div class="settings-group">
+                            <h3>Account Settings</h3>
+                            <div class="settings-item">
+                                <div class="label">
+                                    <h4>Change Password</h4>
+                                    <p>Update your account password</p>
+                                </div>
+                                <button class="btn btn-sm">Change</button>
+                            </div>
+                            <div class="settings-item">
+                                <div class="label">
+                                    <h4>Two-Factor Authentication</h4>
+                                    <p>Add an extra layer of security to your account</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="two-factor-toggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="settings-item">
+                                <div class="label">
+                                    <h4>Email Notifications</h4>
+                                    <p>Receive email alerts for important activities</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="email-notifications-toggle" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="settings-group">
+                            <h3>Application Settings</h3>
+                            <div class="settings-item">
+                                <div class="label">
+                                    <h4>Dark Mode</h4>
+                                    <p>Switch to dark theme</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="dark-mode-toggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="settings-item">
+                                <div class="label">
+                                    <h4>Auto Backup</h4>
+                                    <p>Automatically backup projects daily</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="auto-backup-toggle" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="settings-item">
+                                <div class="label">
+                                    <h4>File Preview</h4>
+                                    <p>Show file preview before downloading</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="file-preview-toggle" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="settings-group">
+                            <h3>System Information</h3>
+                            <div class="settings-item">
+                                <div class="label">
+                                    <h4>Version</h4>
+                                    <p>Current application version</p>
+                                </div>
+                                <span class="value">v2.1.0</span>
+                            </div>
+                            <div class="settings-item">
+                                <div class="label">
+                                    <h4>Storage Usage</h4>
+                                    <p>Total storage used by projects</p>
+                                </div>
+                                <span class="value" id="storage-usage">0 MB / 10 GB</span>
+                            </div>
+                            <div class="settings-item">
+                                <div class="label">
+                                    <h4>Last Backup</h4>
+                                    <p>Date of last successful backup</p>
+                                </div>
+                                <span class="value" id="last-backup">Never</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Upload Modal -->
+    <div id="upload-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Upload New File</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="upload-form">
+                <div class="input-group">
+                    <label for="file-name">File Name</label>
+                    <input type="text" id="file-name" placeholder="Enter file name" required>
+                </div>
+                <div class="input-group">
+                    <label for="file-description">Description</label>
+                    <input type="text" id="file-description" placeholder="Enter file description">
+                </div>
+                <div class="input-group">
+                    <label for="file-category">Category</label>
+                    <select id="file-category" required>
+                        <option value="">Select Category</option>
+                        <option value="BSC CS">BSC CS</option>
+                        <option value="BCA">BCA</option>
+                        <option value="BBA">BBA</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="file-upload">Select File</label>
+                    <input type="file" id="file-upload" required>
+                </div>
+                <button type="submit" class="btn btn-block">Upload File</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Team Member Modal -->
+    <div id="team-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Team Member</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="team-form">
+                <div class="input-group">
+                    <label for="member-name">Full Name</label>
+                    <input type="text" id="member-name" placeholder="Enter full name" required>
+                </div>
+                <div class="input-group">
+                    <label for="member-role">Role</label>
+                    <input type="text" id="member-role" placeholder="Enter role" required>
+                </div>
+                <div class="input-group">
+                    <label for="member-email">Email</label>
+                    <input type="email" id="member-email" placeholder="Enter email" required>
+                </div>
+                <div class="input-group">
+                    <label for="member-phone">Phone</label>
+                    <input type="tel" id="member-phone" placeholder="Enter phone number">
+                </div>
+                <div class="input-group">
+                    <label for="member-status">Status</label>
+                    <select id="member-status" required>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                        <option value="On Leave">On Leave</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="member-join-date">Join Date</label>
+                    <input type="date" id="member-join-date" required>
+                </div>
+                <div class="input-group">
+                    <label for="member-avatar">Profile Picture (URL)</label>
+                    <input type="text" id="member-avatar" placeholder="Enter image URL">
+                </div>
+                <button type="submit" class="btn btn-block">Add Member</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Team Member Modal -->
+    <div id="edit-team-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Team Member</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="edit-team-form">
+                <input type="hidden" id="edit-member-id">
+                <div class="input-group">
+                    <label for="edit-member-name">Full Name</label>
+                    <input type="text" id="edit-member-name" placeholder="Enter full name" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-member-role">Role</label>
+                    <input type="text" id="edit-member-role" placeholder="Enter role" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-member-email">Email</label>
+                    <input type="email" id="edit-member-email" placeholder="Enter email" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-member-phone">Phone</label>
+                    <input type="tel" id="edit-member-phone" placeholder="Enter phone number">
+                </div>
+                <div class="input-group">
+                    <label for="edit-member-status">Status</label>
+                    <select id="edit-member-status" required>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                        <option value="On Leave">On Leave</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="edit-member-join-date">Join Date</label>
+                    <input type="date" id="edit-member-join-date" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-member-avatar">Profile Picture (URL)</label>
+                    <input type="text" id="edit-member-avatar" placeholder="Enter image URL">
+                </div>
+                <button type="submit" class="btn btn-block">Update Member</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">Operation completed successfully</span>
+    </div>
+
+    <script>
+        // Database and application state
+        const dbName = "ProjectVaultDB";
+        const dbVersion = 2;
+        let db;
+        let currentUser = null;
+        let dbInitialized = false;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', initApp);
+
+        function initApp() {
+            setupEventListeners();
+            initializeDB();
+        }
+
+        // Initialize IndexedDB
+        function initializeDB() {
+            const request = indexedDB.open(dbName, dbVersion);
+
+            request.onerror = (event) => {
+                showToast('Failed to open database', 'error');
+                console.error('Database error:', event.target.error);
+            };
+
+            request.onupgradeneeded = (event) => {
+                db = event.target.result;
+                
+                // Create object store for files if it doesn't exist
+                if (!db.objectStoreNames.contains('files')) {
+                    const filesStore = db.createObjectStore('files', { keyPath: 'id', autoIncrement: true });
+                    filesStore.createIndex('name', 'name', { unique: false });
+                    filesStore.createIndex('category', 'category', { unique: false });
+                    filesStore.createIndex('uploadDate', 'uploadDate', { unique: false });
+                }
+                
+                // Create object store for users if it doesn't exist
+                if (!db.objectStoreNames.contains('users')) {
+                    const usersStore = db.createObjectStore('users', { keyPath: 'id', autoIncrement: true });
+                    usersStore.createIndex('username', 'username', { unique: true });
+                    usersStore.createIndex('password', 'password', { unique: false });
+                }
+                
+                // Create object store for settings if it doesn't exist
+                if (!db.objectStoreNames.contains('settings')) {
+                    const settingsStore = db.createObjectStore('settings', { keyPath: 'id' });
+                }
+                
+                // Create object store for team members if it doesn't exist
+                if (!db.objectStoreNames.contains('team')) {
+                    const teamStore = db.createObjectStore('team', { keyPath: 'id', autoIncrement: true });
+                    teamStore.createIndex('name', 'name', { unique: false });
+                    teamStore.createIndex('email', 'email', { unique: true });
+                }
+            };
+
+            request.onsuccess = (event) => {
+                db = event.target.result;
+                dbInitialized = true;
+                console.log('Database initialized successfully');
+                
+                // Check if admin user exists, if not create one
+                ensureAdminUser();
+                
+                // Check authentication status after DB is ready
+                checkAuthStatus();
+            };
+        }
+
+        // Ensure admin user exists
+        function ensureAdminUser() {
+            if (!db) return;
+            
+            const transaction = db.transaction(['users'], 'readwrite');
+            const store = transaction.objectStore('users');
+            const request = store.getAll();
+            
+            request.onsuccess = (event) => {
+                const users = event.target.result;
+                let adminExists = false;
+                
+                for (const user of users) {
+                    if (user.username === 'admin') {
+                        adminExists = true;
+                        break;
+                    }
+                }
+                
+                if (!adminExists) {
+                    // Admin user doesn't exist, create one
+                    const addRequest = store.add({
+                        username: 'admin',
+                        password: 'admin123',
+                        role: 'admin',
+                        createdAt: new Date()
+                    });
+                    
+                    addRequest.onsuccess = () => {
+                        console.log('Admin user created');
+                    };
+                    
+                    addRequest.onerror = (event) => {
+                        console.error('Failed to create admin user:', event.target.error);
+                    };
+                } else {
+                    console.log('Admin user already exists');
+                }
+            };
+            
+            request.onerror = (event) => {
+                console.error('Error checking for admin user:', event.target.error);
+            };
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Login form
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+            
+            // Logout button
+            document.getElementById('logout-btn').addEventListener('click', handleLogout);
+            
+            // Upload button
+            document.getElementById('upload-btn').addEventListener('click', openUploadModal);
+            document.getElementById('upload-btn-projects').addEventListener('click', openUploadModal);
+            
+            // Upload menu item
+            document.getElementById('upload-menu').addEventListener('click', openUploadModal);
+            
+            // Upload form
+            document.getElementById('upload-form').addEventListener('submit', handleFileUpload);
+            
+            // Close modal button
+            document.querySelectorAll('.close-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.modal').forEach(modal => {
+                        modal.style.display = 'none';
+                    });
+                });
+            });
+            
+            // Add team member button
+            document.getElementById('add-member-btn').addEventListener('click', openTeamModal);
+            
+            // Team form
+            document.getElementById('team-form').addEventListener('submit', handleAddTeamMember);
+            
+            // Edit team form
+            document.getElementById('edit-team-form').addEventListener('submit', handleEditTeamMember);
+            
+            // Menu items for section navigation
+            document.querySelectorAll('.menu-item').forEach(item => {
+                if (item.id !== 'logout-btn') {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const section = item.getAttribute('data-section');
+                        showSection(section);
+                    });
+                }
+            });
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    e.target.style.display = 'none';
+                }
+            });
+            
+            // Dark mode toggle
+            document.getElementById('dark-mode-toggle').addEventListener('change', toggleDarkMode);
+            
+            // Project filter
+            document.getElementById('project-filter').addEventListener('change', filterProjects);
+        }
+
+        // Check authentication status
+        function checkAuthStatus() {
+            if (!dbInitialized) {
+                // Wait for DB to initialize
+                setTimeout(checkAuthStatus, 100);
+                return;
+            }
+            
+            const authStatus = localStorage.getItem('authStatus');
+            const username = localStorage.getItem('username');
+            const loginTime = localStorage.getItem('loginTime');
+            
+            if (authStatus === 'authenticated' && username) {
+                currentUser = username;
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('last-login').textContent = 
+                    loginTime ? new Date(parseInt(loginTime)).toLocaleString() : 'Today, 10:30 AM';
+                
+                // Load files and update stats
+                loadFiles();
+                updateStats();
+                loadTeamMembers();
+                updateSystemInfo();
+            }
+        }
+
+        // Handle login
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // For demo purposes, use hardcoded credentials
+            if (username === 'admin' && password === 'admin123') {
+                // Login successful
+                currentUser = username;
+                localStorage.setItem('authStatus', 'authenticated');
+                localStorage.setItem('username', username);
+                localStorage.setItem('loginTime', Date.now().toString());
+                
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('last-login').textContent = new Date().toLocaleString();
+                
+                showToast('Login successful!', 'success');
+                
+                // Load files and update stats
+                loadFiles();
+                updateStats();
+                loadTeamMembers();
+                updateSystemInfo();
+            } else {
+                // Login failed
+                showToast('Invalid username or password', 'error');
+            }
+        }
+
+        // Handle logout
+        function handleLogout(e) {
+            e.preventDefault();
+            
+            currentUser = null;
+            localStorage.removeItem('authStatus');
+            localStorage.removeItem('username');
+            localStorage.removeItem('loginTime');
+            
+            document.getElementById('login-screen').style.display = 'flex';
+            showToast('Logged out successfully', 'success');
+            
+            // Clear form fields
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // Open upload modal
+        function openUploadModal() {
+            if (!currentUser) {
+                showToast('Please login first', 'error');
+                return;
+            }
+            
+            document.getElementById('upload-modal').style.display = 'flex';
+        }
+
+        // Open team modal
+        function openTeamModal() {
+            if (!currentUser) {
+                showToast('Please login first', 'error');
+                return;
+            }
+            
+            document.getElementById('team-modal').style.display = 'flex';
+            // Set today's date as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('member-join-date').value = today;
+        }
+
+        // Open edit team modal
+        function openEditTeamModal(memberId) {
+            if (!currentUser) {
+                showToast('Please login first', 'error');
+                return;
+            }
+            
+            const transaction = db.transaction(['team'], 'readonly');
+            const store = transaction.objectStore('team');
+            const request = store.get(memberId);
+            
+            request.onsuccess = (event) => {
+                const member = event.target.result;
+                if (member) {
+                    document.getElementById('edit-member-id').value = member.id;
+                    document.getElementById('edit-member-name').value = member.name;
+                    document.getElementById('edit-member-role').value = member.role;
+                    document.getElementById('edit-member-email').value = member.email;
+                    document.getElementById('edit-member-phone').value = member.phone || '';
+                    document.getElementById('edit-member-status').value = member.status;
+                    document.getElementById('edit-member-join-date').value = formatDateForInput(member.joinDate);
+                    document.getElementById('edit-member-avatar').value = member.avatar || '';
+                    
+                    document.getElementById('edit-team-modal').style.display = 'flex';
+                }
+            };
+        }
+
+        // Handle file upload
+        function handleFileUpload(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('file-name').value;
+            const description = document.getElementById('file-description').value;
+            const category = document.getElementById('file-category').value;
+            const fileInput = document.getElementById('file-upload');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showToast('Please select a file', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            
+            reader.onload = function(event) {
+                const fileData = event.target.result;
+                
+                const transaction = db.transaction(['files'], 'readwrite');
+                const store = transaction.objectStore('files');
+                
+                const newFile = {
+                    name: name,
+                    description: description,
+                    category: category,
+                    filename: file.name,
+                    type: file.type,
+                    size: file.size,
+                    data: fileData,
+                    uploadDate: new Date(),
+                    uploadedBy: currentUser
+                };
+                
+                const request = store.add(newFile);
+                
+                request.onsuccess = () => {
+                    showToast('File uploaded successfully', 'success');
+                    document.getElementById('upload-modal').style.display = 'none';
+                    document.getElementById('upload-form').reset();
+                    loadFiles();
+                    updateStats();
+                    updateSystemInfo();
+                };
+                
+                request.onerror = () => {
+                    showToast('Failed to upload file', 'error');
+                };
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        // Handle add team member
+        function handleAddTeamMember(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('member-name').value;
+            const role = document.getElementById('member-role').value;
+            const email = document.getElementById('member-email').value;
+            const phone = document.getElementById('member-phone').value;
+            const status = document.getElementById('member-status').value;
+            const joinDate = new Date(document.getElementById('member-join-date').value);
+            const avatar = document.getElementById('member-avatar').value;
+            
+            const transaction = db.transaction(['team'], 'readwrite');
+            const store = transaction.objectStore('team');
+            
+            const newMember = {
+                name: name,
+                role: role,
+                email: email,
+                phone: phone,
+                status: status,
+                joinDate: joinDate,
+                avatar: avatar,
+                addedDate: new Date()
+            };
+            
+            const request = store.add(newMember);
+            
+            request.onsuccess = () => {
+                showToast('Team member added successfully', 'success');
+                document.getElementById('team-modal').style.display = 'none';
+                document.getElementById('team-form').reset();
+                loadTeamMembers();
+                updateStats();
+            };
+            
+            request.onerror = () => {
+                showToast('Failed to add team member', 'error');
+            };
+        }
+
+        // Handle edit team member
+        function handleEditTeamMember(e) {
+            e.preventDefault();
+            
+            const id = parseInt(document.getElementById('edit-member-id').value);
+            const name = document.getElementById('edit-member-name').value;
+            const role = document.getElementById('edit-member-role').value;
+            const email = document.getElementById('edit-member-email').value;
+            const phone = document.getElementById('edit-member-phone').value;
+            const status = document.getElementById('edit-member-status').value;
+            const joinDate = new Date(document.getElementById('edit-member-join-date').value);
+            const avatar = document.getElementById('edit-member-avatar').value;
+            
+            const transaction = db.transaction(['team'], 'readwrite');
+            const store = transaction.objectStore('team');
+            
+            const updateRequest = store.get(id);
+            
+            updateRequest.onsuccess = (event) => {
+                const member = event.target.result;
+                if (member) {
+                    member.name = name;
+                    member.role = role;
+                    member.email = email;
+                    member.phone = phone;
+                    member.status = status;
+                    member.joinDate = joinDate;
+                    member.avatar = avatar;
+                    
+                    const putRequest = store.put(member);
+                    
+                    putRequest.onsuccess = () => {
+                        showToast('Team member updated successfully', 'success');
+                        document.getElementById('edit-team-modal').style.display = 'none';
+                        loadTeamMembers();
+                    };
+                    
+                    putRequest.onerror = () => {
+                        showToast('Failed to update team member', 'error');
+                    };
+                }
+            };
+        }
+
+        // Delete team member
+        function deleteTeamMember(memberId) {
+            if (!confirm('Are you sure you want to delete this team member?')) return;
+            
+            const transaction = db.transaction(['team'], 'readwrite');
+            const store = transaction.objectStore('team');
+            const request = store.delete(memberId);
+            
+            request.onsuccess = () => {
+                showToast('Team member deleted successfully', 'success');
+                loadTeamMembers();
+                updateStats();
+            };
+            
+            request.onerror = () => {
+                showToast('Failed to delete team member', 'error');
+            };
+        }
+
+        // Load files from database
+        function loadFiles() {
+            if (!db) return;
+            
+            const transaction = db.transaction(['files'], 'readonly');
+            const store = transaction.objectStore('files');
+            const request = store.getAll();
+            
+            request.onsuccess = (event) => {
+                const files = event.target.result;
+                displayFiles(files);
+            };
+            
+            request.onerror = () => {
+                showToast('Failed to load files', 'error');
+            };
+        }
+
+        // Load team members from database
+        function loadTeamMembers() {
+            if (!db) return;
+            
+            const transaction = db.transaction(['team'], 'readonly');
+            const store = transaction.objectStore('team');
+            const request = store.getAll();
+            
+            request.onsuccess = (event) => {
+                const teamMembers = event.target.result;
+                displayTeamMembers(teamMembers);
+            };
+            
+            request.onerror = () => {
+                showToast('Failed to load team members', 'error');
+            };
+        }
+
+        // Display files in the UI
+        function displayFiles(files) {
+            const filesContainer = document.getElementById('files-container');
+            const projectsContainer = document.getElementById('projects-container');
+            
+            // Clear existing content
+            filesContainer.innerHTML = '';
+            projectsContainer.innerHTML = '';
+            
+            if (files.length === 0) {
+                filesContainer.innerHTML = '<p>No files uploaded yet.</p>';
+                projectsContainer.innerHTML = '<p>No projects uploaded yet.</p>';
+                return;
+            }
+            
+            // Sort files by upload date (newest first)
+            files.sort((a, b) => new Date(b.uploadDate) - new Date(a.uploadDate));
+            
+            // Display files
+            files.forEach(file => {
+                const fileCard = createFileCard(file);
+                filesContainer.appendChild(fileCard.cloneNode(true));
+                projectsContainer.appendChild(fileCard);
+            });
+        }
+
+        // Display team members in the UI
+        function displayTeamMembers(teamMembers) {
+            const teamContainer = document.getElementById('team-container');
+            
+            // Clear existing content
+            teamContainer.innerHTML = '';
+            
+            if (teamMembers.length === 0) {
+                teamContainer.innerHTML = '<p>No team members added yet.</p>';
+                return;
+            }
+            
+            // Sort team members by name
+            teamMembers.sort((a, b) => a.name.localeCompare(b.name));
+            
+            // Display team members
+            teamMembers.forEach(member => {
+                const memberCard = createTeamMemberCard(member);
+                teamContainer.appendChild(memberCard);
+            });
+        }
+
+        // Create file card element
+        function createFileCard(file) {
+            const fileCard = document.createElement('div');
+            fileCard.className = 'file-card';
+            
+            // Get appropriate icon based on file type
+            let iconClass = 'fas fa-file';
+            if (file.type.includes('image')) iconClass = 'fas fa-file-image';
+            else if (file.type.includes('pdf')) iconClass = 'fas fa-file-pdf';
+            else if (file.type.includes('zip')) iconClass = 'fas fa-file-archive';
+            else if (file.type.includes('word')) iconClass = 'fas fa-file-word';
+            else if (file.type.includes('excel')) iconClass = 'fas fa-file-excel';
+            else if (file.type.includes('video')) iconClass = 'fas fa-file-video';
+            
+            // Format file size
+            const fileSize = formatFileSize(file.size);
+            
+            // Format date
+            const uploadDate = new Date(file.uploadDate).toLocaleDateString();
+            
+            fileCard.innerHTML = `
+                <div class="file-header">
+                    <i class="${iconClass}"></i>
+                </div>
+                <div class="file-body">
+                    <h3>${file.name}</h3>
+                    <p>${file.category} Project</p>
+                    <p>Size: ${fileSize}</p>
+                </div>
+                <div class="file-footer">
+                    <span>${uploadDate}</span>
+                    <div>
+                        <i class="fas fa-download file-action" data-file-id="${file.id}"></i>
+                        <i class="fas fa-trash file-action" data-file-id="${file.id}"></i>
+                    </div>
+                </div>
+            `;
+            
+            // Add event listeners to actions
+            const downloadBtn = fileCard.querySelector('.fa-download');
+            const deleteBtn = fileCard.querySelector('.fa-trash');
+            
+            downloadBtn.addEventListener('click', () => downloadFile(file));
+            deleteBtn.addEventListener('click', () => deleteFile(file.id));
+            
+            return fileCard;
+        }
+
+        // Create team member card element
+        function createTeamMemberCard(member) {
+            const memberCard = document.createElement('div');
+            memberCard.className = 'team-card';
+            memberCard.dataset.memberId = member.id;
+            
+            // Format join date
+            const joinDate = new Date(member.joinDate).toLocaleDateString();
+            
+            // Set avatar image or use default
+            const avatar = member.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=random`;
+            
+            // Set status color
+            let statusColor = 'var(--success)';
+            if (member.status === 'Inactive') statusColor = 'var(--danger)';
+            else if (member.status === 'On Leave') statusColor = 'var(--warning)';
+            
+            memberCard.innerHTML = `
+                <div class="team-header">
+                    <img src="${avatar}" alt="${member.name}">
+                    <h3>${member.name}</h3>
+                    <p>${member.role}</p>
+                </div>
+                <div class="team-body">
+                    <div class="team-info">
+                        <span class="label">Email:</span>
+                        <span class="value">${member.email}</span>
+                    </div>
+                    <div class="team-info">
+                        <span class="label">Phone:</span>
+                        <span class="value">${member.phone || 'N/A'}</span>
+                    </div>
+                    <div class="team-info">
+                        <span class="label">Join Date:</span>
+                        <span class="value">${joinDate}</span>
+                    </div>
+                    <div class 'team-info'>
+                        <span class="label">Status:</span>
+                        <span class="value" style="color: ${statusColor};">${member.status}</span>
+                    </div>
+                    <div class="team-actions">
+                        <button class="btn btn-sm edit-member-btn" data-member-id="${member.id}">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn btn-sm delete-member-btn" data-member-id="${member.id}" style="background: var(--danger);">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Add event listeners to actions
+            const editBtn = memberCard.querySelector('.edit-member-btn');
+            const deleteBtn = memberCard.querySelector('.delete-member-btn');
+            
+            editBtn.addEventListener('click', () => openEditTeamModal(member.id));
+            deleteBtn.addEventListener('click', () => deleteTeamMember(member.id));
+            
+            return memberCard;
+        }
+
+        // Download file
+        function downloadFile(file) {
+            const link = document.createElement('a');
+            link.href = file.data;
+            link.download = file.filename || file.name;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast('File downloaded successfully', 'success');
+        }
+
+        // Delete file
+        function deleteFile(fileId) {
+            if (!confirm('Are you sure you want to delete this file?')) return;
+            
+            const transaction = db.transaction(['files'], 'readwrite');
+            const store = transaction.objectStore('files');
+            const request = store.delete(fileId);
+            
+            request.onsuccess = () => {
+                showToast('File deleted successfully', 'success');
+                loadFiles();
+                updateStats();
+                updateSystemInfo();
+            };
+            
+            request.onerror = () => {
+                showToast('Failed to delete file', 'error');
+            };
+        }
+
+        // Update statistics
+        function updateStats() {
+            if (!db) return;
+            
+            // Update project stats
+            const filesTransaction = db.transaction(['files'], 'readonly');
+            const filesStore = filesTransaction.objectStore('files');
+            const filesRequest = filesStore.getAll();
+            
+            filesRequest.onsuccess = (event) => {
+                const files = event.target.result;
+                
+                document.getElementById('total-projects').textContent = files.length;
+                
+                // For demo purposes, set completed to 70% of total
+                const completed = Math.floor(files.length * 0.7);
+                document.getElementById('completed-projects').textContent = completed;
+                
+                // Pending is the remainder
+                document.getElementById('pending-projects').textContent = files.length - completed;
+            };
+            
+            // Update team stats
+            const teamTransaction = db.transaction(['team'], 'readonly');
+            const teamStore = teamTransaction.objectStore('team');
+            const teamRequest = teamStore.getAll();
+            
+            teamRequest.onsuccess = (event) => {
+                const teamMembers = event.target.result;
+                document.getElementById('team-count').textContent = teamMembers.length;
+            };
+        }
+
+        // Update system information
+        function updateSystemInfo() {
+            if (!db) return;
+            
+            // Calculate storage usage
+            const transaction = db.transaction(['files'], 'readonly');
+            const store = transaction.objectStore('files');
+            const request = store.getAll();
+            
+            request.onsuccess = (event) => {
+                const files = event.target.result;
+                let totalSize = 0;
+                
+                files.forEach(file => {
+                    totalSize += file.size;
+                });
+                
+                document.getElementById('storage-usage').textContent = `${formatFileSize(totalSize)} / 10 GB`;
+            };
+            
+            // Update last backup time
+            const lastBackup = localStorage.getItem('lastBackup');
+            if (lastBackup) {
+                document.getElementById('last-backup').textContent = new Date(parseInt(lastBackup)).toLocaleString();
+            } else {
+                document.getElementById('last-backup').textContent = 'Never';
+            }
+        }
+
+        // Format date for input field (YYYY-MM-DD)
+        function formatDateForInput(date) {
+            const d = new Date(date);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // Show section based on menu click
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(sec => {
+                sec.style.display = 'none';
+            });
+            
+            // Show selected section
+            document.getElementById(`${section}-section`).style.display = 'block';
+            
+            // Update active menu item
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.querySelector(`[data-section="${section}"]`).classList.add('active');
+            
+            // If showing projects section, load all projects
+            if (section === 'projects') {
+                loadFiles();
+            } else if (section === 'team') {
+                loadTeamMembers();
+            } else if (section === 'settings') {
+                updateSystemInfo();
+            }
+        }
+
+        // Filter projects by category
+        function filterProjects() {
+            const category = document.getElementById('project-filter').value;
+            const projectCards = document.querySelectorAll('#projects-container .file-card');
+            
+            projectCards.forEach(card => {
+                const projectCategory = card.querySelector('p').textContent;
+                if (category === 'all' || projectCategory.includes(category)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Toggle dark mode
+        function toggleDarkMode() {
+            const isDarkMode = document.getElementById('dark-mode-toggle').checked;
+            
+            if (isDarkMode) {
+                document.body.style.backgroundColor = '#1a1a1a';
+                document.body.style.color = '#fff';
+                document.querySelectorAll('.file-manager, .stat-card, .settings-card, .team-card').forEach(el => {
+                    el.style.backgroundColor = '#2d2d2d';
+                    el.style.color = '#fff';
+                });
+                document.querySelectorAll('.file-manager h2, .stat-info p, .settings-item h4, .team-header h3').forEach(el => {
+                    el.style.color = '#fff';
+                });
+                document.querySelectorAll('.file-body p, .settings-item p, .team-info .label').forEach(el => {
+                    el.style.color = '#ccc';
+                });
+            } else {
+                document.body.style.backgroundColor = '#f5f7fb';
+                document.body.style.color = '#212529';
+                document.querySelectorAll('.file-manager, .stat-card, .settings-card, .team-card').forEach(el => {
+                    el.style.backgroundColor = '#fff';
+                    el.style.color = '#212529';
+                });
+                document.querySelectorAll('.file-manager h2, .stat-info p, .settings-item h4, .team-header h3').forEach(el => {
+                    el.style.color = '#212529';
+                });
+                document.querySelectorAll('.file-body p, .settings-item p, .team-info .label').forEach(el => {
+                    el.style.color = '#6c757d';
+                });
+            }
+            
+            // Save dark mode preference
+            localStorage.setItem('darkMode', isDarkMode);
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            toast.className = 'toast';
+            
+            if (type === 'success') {
+                toast.classList.add('success');
+                toast.querySelector('i').className = 'fas fa-check-circle';
+            } else {
+                toast.classList.add('error');
+                toast.querySelector('i').className = 'fas fa-exclamation-circle';
+            }
+            
+            toast.classList.add('show');
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+    </script>
+</body>
+</html>
